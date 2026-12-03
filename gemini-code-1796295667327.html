@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b111e" />
+  <title>Стоп-кран — Контроль сахара</title>
+  <style>
+    :root {
+      --bg: #0b111e;
+      --card: #131c31;
+      --card-border: #1e2d4d;
+      --cyan: #00e5ff;
+      --magenta: #ff2a85;
+      --green: #00e676;
+      --amber: #ffab00;
+      --text: #f0f4f8;
+      --muted: #8b9bb4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 4px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      flex-shrink: 0;
+    }
+
+    .logo span.icon {
+      font-size: 1.4rem;
+    }
+
+    .header-brand-link {
+      color: var(--cyan);
+      text-decoration: none;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.25;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      background: rgba(0, 229, 255, 0.06);
+      transition: all 0.15s;
+    }
+
+    .header-brand-link:hover {
+      background: rgba(0, 229, 255, 0.14);
+      border-color: var(--cyan);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .lang-toggle,
+    .unit-toggle,
+    .zones-toggle {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lang-toggle {
+      border-color: rgba(0, 230, 118, 0.45);
+      color: var(--green);
+    }
+
+    .unit-toggle {
+      color: var(--cyan);
+    }
+
+    .zones-toggle.active {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .zones-panel {
+      display: none;
+    }
+
+    .zones-panel.open {
+      display: block;
+    }
+
+    .zones-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .zone-field label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .zone-input {
+      width: 100%;
+      background: #080d17;
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 8px;
+      outline: none;
+    }
+
+    .zone-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .zones-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+    }
+
+    .zones-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .save-zones-btn {
+      background: var(--cyan);
+      color: #050a14;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .glucose-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .glucose-input {
+      width: 100%;
+      background: #080d17;
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      color: var(--text);
+      font-size: 2.2rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .glucose-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .trend-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .trend-btn {
+      background: #080d17;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 0;
+      font-size: 1.15rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .trend-btn.active {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+    }
+
+    .quick-tags {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .tag-btn {
+      background: #080d17;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag-btn.active {
+      border-color: var(--magenta);
+      background: rgba(255, 42, 133, 0.12);
+      color: #fff;
+    }
+
+    .action-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--cyan), #0091ea);
+      color: #050a14;
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 18px rgba(0, 229, 255, 0.3);
+    }
+
+    .action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .status-box {
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--card-border);
+      background: #080d17;
+    }
+
+    .status-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--cyan);
+    }
+
+    .status-text {
+      font-size: 0.95rem;
+      line-height: 1.45;
+      color: #d6e0f0;
+    }
+
+    .timer-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-box:not(.has-result) .timer-bar {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .timer-display {
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-btn {
+      background: var(--card);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .timer-test-btn {
+      background: rgba(255, 171, 0, 0.12);
+      border: 1px solid rgba(255, 171, 0, 0.5);
+      color: var(--amber);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .timer-reset-btn {
+      background: rgba(255, 42, 133, 0.1);
+      border: 1px solid rgba(255, 42, 133, 0.45);
+      color: var(--magenta);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .timer-reset-btn:active,
+    .timer-btn:active,
+    .timer-test-btn:active {
+      transform: scale(0.96);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      background: #080d17;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .history-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-val {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .history-meta {
+      color: var(--muted);
+      font-size: 0.8rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .delete-btn {
+      background: rgba(255, 42, 133, 0.1);
+      border: 1px solid rgba(255, 42, 133, 0.35);
+      color: var(--magenta);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .delete-btn:hover {
+      background: rgba(255, 42, 133, 0.22);
+      border-color: var(--magenta);
+    }
+
+    .delete-btn:active {
+      transform: scale(0.92);
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    footer.app-footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .copyright-line {
+      color: var(--text);
+      font-weight: 500;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">
+        <span class="icon">🚀</span>
+        <span id="appNameLabel">Стоп-кран</span>
+      </div>
+      <a class="header-brand-link" href="https://tech.chebur.shop" target="_blank" rel="noopener noreferrer">
+        Tech chebur shop Solutions
+      </a>
+      <div class="header-actions">
+        <button class="lang-toggle" id="langBtn" onclick="toggleLang()">DE</button>
+        <button class="zones-toggle" id="zonesToggleBtn" onclick="toggleZonesPanel()">Зоны</button>
+        <button class="unit-toggle" id="unitBtn" onclick="toggleUnit()">ммоль/л</button>
+      </div>
+    </header>
+
+    <div class="card zones-panel" id="zonesPanel">
+      <span class="label" id="zonesTitleLabel">Свои границы зон (<span id="zonesUnitLabel">ммоль/л</span>)</span>
+      <div class="zones-grid">
+        <div class="zone-field">
+          <label for="lowThresholdInput" id="lowLabel">Низкий (<)</label>
+          <input type="number" step="0.1" inputmode="decimal" id="lowThresholdInput" class="zone-input" />
+        </div>
+        <div class="zone-field">
+          <label for="yellowThresholdInput" id="yellowLabel">Жёлтая (от)</label>
+          <input type="number" step="0.1" inputmode="decimal" id="yellowThresholdInput" class="zone-input" />
+        </div>
+        <div class="zone-field">
+          <label for="alarmThresholdInput" id="alarmLabel">Тревога (от)</label>
+          <input type="number" step="0.1" inputmode="decimal" id="alarmThresholdInput" class="zone-input" />
+        </div>
+      </div>
+      <div class="zones-footer">
+        <span class="zones-hint" id="zonesSummary"></span>
+        <button class="save-zones-btn" id="saveZonesBtn" onclick="saveZones()">Сохранить</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="label" id="glucoseTitleLabel">Текущий сахар (<span id="unitLabel">ммоль/л</span>)</span>
+      <div class="glucose-row">
+        <input type="number" step="0.1" inputmode="decimal" id="glucoseInput" class="glucose-input" placeholder="6.5" />
+      </div>
+
+      <span class="label" id="trendTitleLabel" style="margin-top: 14px;">Стрелка тренда</span>
+      <div class="trend-grid" id="trendGrid">
+        <button class="trend-btn" data-trend="↓↓" onclick="selectTrend(this)">↓↓</button>
+        <button class="trend-btn" data-trend="↓" onclick="selectTrend(this)">↓</button>
+        <button class="trend-btn" data-trend="↘" onclick="selectTrend(this)">↘</button>
+        <button class="trend-btn active" data-trend="→" onclick="selectTrend(this)">→</button>
+        <button class="trend-btn" data-trend="↑" onclick="selectTrend(this)">↑</button>
+        <button class="trend-btn" data-trend="↑↑" onclick="selectTrend(this)">↑↑</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="label" id="contextTitleLabel">Контекст (необязательно)</span>
+      <div class="quick-tags" id="tagGrid">
+        <button class="tag-btn" data-tag="fast_carbs" onclick="toggleTag(this)">🍬 <span id="tagFastCarbs">Быстрые УГ</span></button>
+        <button class="tag-btn" data-tag="bolus_lt_2h" onclick="toggleTag(this)">💉 <span id="tagBolus">Болюс < 2ч</span></button>
+        <button class="tag-btn" data-tag="activity" onclick="toggleTag(this)">🚶 <span id="tagActivity">Нагрузка</span></button>
+        <button class="tag-btn" data-tag="before_sleep" onclick="toggleTag(this)">🌙 <span id="tagSleep">Перед сном</span></button>
+      </div>
+    </div>
+
+    <button class="action-btn" id="evalBtn" onclick="evaluateStopKran()">ОЦЕНИТЬ И ЗАФИКСИРОВАТЬ</button>
+
+    <div class="status-box" id="statusBox">
+      <div class="status-title" id="statusTitle" style="display: none;"></div>
+      <div class="status-text" id="statusText" style="display: none;"></div>
+      <div class="timer-bar">
+        <div>
+          <div style="font-size: 0.75rem; color: var(--muted);" id="timerCaption">Контрольный замер через:</div>
+          <div class="timer-display" id="timerDisplay">15:00</div>
+        </div>
+        <div class="timer-controls">
+          <button class="timer-btn" id="timerBtn" onclick="toggleTimer()">Старт таймера</button>
+          <button class="timer-test-btn" id="timerTestBtn" onclick="playAlarmSound()">Звук</button>
+          <button class="timer-reset-btn" id="timerResetBtn" onclick="clearTimer()">Обнулить</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <span class="label" id="historyTitleLabel" style="margin: 0;">Последние отметки</span>
+        <button class="clear-btn" id="clearHistoryBtn" onclick="clearHistory()">Очистить</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+
+    <footer class="app-footer">
+      <div id="disclaimerText">Инструмент самоконтроля. Не заменяет рекомендации врача и индивидуальную схему терапии.</div>
+      <div class="copyright-line">© 2026 Tech chebur shop Solutions</div>
+    </footer>
+  </div>
+
+  <script>
+    const MMOL_FACTOR = 18.0182;
+
+    const I18N = {
+      ru: {
+        pageTitle: 'Стоп-кран — Контроль сахара',
+        appName: 'Стоп-кран',
+        switchLangBtn: 'DE',
+        zonesBtn: 'Зоны',
+        unitMmol: 'ммоль/л',
+        unitMgdl: 'мг/дл',
+        zonesTitle: 'Свои границы зон',
+        lowLabel: 'Низкий (<)',
+        yellowLabel: 'Жёлтая (от)',
+        alarmLabel: 'Тревога (от)',
+        saveBtn: 'Сохранить',
+        zonesSummary: (y, a) => `Стабильно до ${y} • Жёлтая ${y}–${a} • Тревога ≥ ${a}`,
+        zonesInvalid: 'Проверь границы: Низкий < Жёлтая ≤ Тревога',
+        glucoseTitle: 'Текущий сахар',
+        trendTitle: 'Стрелка тренда',
+        contextTitle: 'Контекст (необязательно)',
+        tag_fast_carbs: 'Быстрые УГ',
+        tag_bolus_lt_2h: 'Болюс < 2ч',
+        tag_activity: 'Нагрузка',
+        tag_before_sleep: 'Перед сном',
+        noTags: 'Без тегов',
+        evalBtn: 'ОЦЕНИТЬ И ЗАФИКСИРОВАТЬ',
+        enterGlucoseAlert: 'Введи текущее значение сахара',
+        timerCaption: 'Контрольный замер через:',
+        timerStart: 'Старт таймера',
+        timerPause: 'Пауза',
+        timerResume: 'Продолжить',
+        timerDone: 'Готово!',
+        timerSound: 'Звук',
+        timerReset: 'Обнулить',
+        historyTitle: 'Последние отметки',
+        clearHistory: 'Очистить',
+        noHistory: 'Записей пока нет',
+        deleteTitle: 'Удалить отметку',
+        disclaimer: 'Инструмент самоконтроля. Не заменяет рекомендации врача и индивидуальную схему терапии.',
+        resLowTitle: '🛑 СТОП: Низкий сахар',
+        resLowText: 'Сахар ниже твоего порога. Прими быстрые углеводы, не делай подколку и перепроверь сахар через 15 минут.',
+        resSoftLowTitle: '⚠️ Внимание: Риск падения',
+        resSoftLowText: 'Сахар близко к нижней границе и идёт вниз. При необходимости возьми лёгкий перекус и проверь через 15 минут.',
+        resAlarmTitle: '🚨 Тревожная зона',
+        resAlarmBolus: 'Тревожный порог достигнут, но активный болюс ещё работает — не делай повторную подколку вслепую. Выпей воды и проверь через 30 минут.',
+        resAlarmNormal: 'Тревожный порог превышен. Выпей воды, оцени причину и действуй по своей схеме коррекции. Контроль через 30 минут.',
+        resYellowTitle: '🟡 Жёлтая зона',
+        resYellowUp: 'Сахар в жёлтой зоне и растёт. Выпей воды и посмотри динамику через 30 минут.',
+        resYellowNormal: 'Сахар в жёлтой зоне — держи под контролем, выпей воды и проверь через 30 минут.',
+        resDriftTitle: '↘ Стоянка: плавно вниз',
+        resDriftActive: 'Сахар плавно идёт вниз при активном факторе/режиме. Притормози лишнюю нагрузку и проверь через 20 минут.',
+        resDriftNormal: 'Сахар идёт плавно вниз без резкого обвала. Посмотри динамику через 20 минут, где остановится.',
+        resStableTitle: '✅ Всё стабильно',
+        resStableText: (lim, unitStr) => `Показатели в стабильной зоне (до ${lim} ${unitStr}). Всё стабильно, держи привычный ритм.`
+      },
+      de: {
+        pageTitle: 'Notbremse — Blutzucker-Check',
+        appName: 'Notbremse',
+        switchLangBtn: 'RU',
+        zonesBtn: 'Zonen',
+        unitMmol: 'mmol/L',
+        unitMgdl: 'mg/dL',
+        zonesTitle: 'Eigene Bereichsgrenzen',
+        lowLabel: 'Niedrig (<)',
+        yellowLabel: 'Gelb (ab)',
+        alarmLabel: 'Alarm (ab)',
+        saveBtn: 'Speichern',
+        zonesSummary: (y, a) => `Stabil bis ${y} • Gelb ${y}–${a} • Alarm ≥ ${a}`,
+        zonesInvalid: 'Grenzen prüfen: Niedrig < Gelb ≤ Alarm',
+        glucoseTitle: 'Aktueller Blutzucker',
+        trendTitle: 'Trendpfeil',
+        contextTitle: 'Kontext (optional)',
+        tag_fast_carbs: 'Schnelle KH',
+        tag_bolus_lt_2h: 'Bolus < 2h',
+        tag_activity: 'Bewegung',
+        tag_before_sleep: 'Vor dem Schlaf',
+        noTags: 'Ohne Tags',
+        evalBtn: 'PRÜFEN & SPEICHERN',
+        enterGlucoseAlert: 'Bitte aktuellen Blutzuckerwert eingeben',
+        timerCaption: 'Kontrollmessung in:',
+        timerStart: 'Timer Start',
+        timerPause: 'Pause',
+        timerResume: 'Weiter',
+        timerDone: 'Fertig!',
+        timerSound: 'Ton',
+        timerReset: 'Nullen',
+        historyTitle: 'Letzte Einträge',
+        clearHistory: 'Leeren',
+        noHistory: 'Noch keine Einträge',
+        deleteTitle: 'Eintrag löschen',
+        disclaimer: 'Selbstkontroll-Tool. Ersetzt keine ärztliche Beratung oder individuelle Therapie.',
+        resLowTitle: '🛑 STOPP: Niedriger Zucker',
+        resLowText: 'Wert unter deinem Grenzwert. Schnelle Kohlenhydrate nehmen, kein Insulin spritzen und in 15 Minuten erneut messen.',
+        resSoftLowTitle: '⚠️ Achtung: Sinkendes Risiko',
+        resSoftLowText: 'Wert nahe der Untergrenze und sinkt. Bei Bedarf kleinen Snack nehmen und in 15 Minuten prüfen.',
+        resAlarmTitle: '🚨 Alarmbereich',
+        resAlarmBolus: 'Alarmgrenze erreicht, aber Bolus wirkt noch — nicht blind nachkorrigieren. Wasser trinken und in 30 Minuten prüfen.',
+        resAlarmNormal: 'Alarmgrenze überschritten. Wasser trinken, Ursache prüfen und nach deinem Schema handeln. Kontrolle in 30 Minuten.',
+        resYellowTitle: '🟡 Gelber Bereich',
+        resYellowUp: 'Wert im gelben Bereich und steigt. Wasser trinken und Verlauf in 30 Minuten prüfen.',
+        resYellowNormal: 'Wert im gelben Bereich — im Blick behalten, Wasser trinken und in 30 Minuten prüfen.',
+        resDriftTitle: '↘ Sanft sinkend',
+        resDriftActive: 'Wert sinkt sanft bei aktivem Faktor/Modus. Belastung drosseln und in 20 Minuten prüfen.',
+        resDriftNormal: 'Wert sinkt sanft ohne starken Absturz. In 20 Minuten prüfen, wo er sich einpendelt.',
+        resStableTitle: '✅ Alles stabil',
+        resStableText: (lim, unitStr) => `Werte im stabilen Bereich (bis ${lim} ${unitStr}). Alles stabil, gewohnten Rhythmus halten.`
+      }
+    };
+
+    const defaultZonesMmol = {
+      low: 3.9,
+      yellow: 10.0,
+      alarm: 12.0
+    };
+
+    let lang = localStorage.getItem('sk_lang') || 'ru';
+    if (!I18N[lang]) lang = 'ru';
+    let unit = localStorage.getItem('sk_unit') || 'mmol';
+    let zonesMmol = loadZonesMmol();
+    let selectedTrend = '→';
+    let selectedTags = new Set();
+
+    let timerInterval = null;
+    let targetEndTime = null;
+    let pausedRemainingSeconds = 900;
+    let timerRunning = false;
+    let alarmPlayedForCurrentRun = false;
+    let audioCtx = null;
+
+    function t() {
+      return I18N[lang];
+    }
+
+    function getUnitText() {
+      return unit === 'mmol' ? t().unitMmol : t().unitMgdl;
+    }
+
+    function getTagLabel(tagKey) {
+      const map = {
+        fast_carbs: t().tag_fast_carbs,
+        bolus_lt_2h: t().tag_bolus_lt_2h,
+        activity: t().tag_activity,
+        before_sleep: t().tag_before_sleep
+      };
+      return map[tagKey] || tagKey;
+    }
+
+    function applyLanguageUI() {
+      document.documentElement.lang = lang;
+      document.title = t().pageTitle;
+      document.getElementById('appNameLabel').textContent = t().appName;
+      document.getElementById('langBtn').textContent = t().switchLangBtn;
+      document.getElementById('zonesToggleBtn').textContent = t().zonesBtn;
+      document.getElementById('lowLabel').textContent = t().lowLabel;
+      document.getElementById('yellowLabel').textContent = t().yellowLabel;
+      document.getElementById('alarmLabel').textContent = t().alarmLabel;
+      document.getElementById('saveZonesBtn').textContent = t().saveBtn;
+      document.getElementById('trendTitleLabel').textContent = t().trendTitle;
+      document.getElementById('contextTitleLabel').textContent = t().contextTitle;
+      document.getElementById('tagFastCarbs').textContent = t().tag_fast_carbs;
+      document.getElementById('tagBolus').textContent = t().tag_bolus_lt_2h;
+      document.getElementById('tagActivity').textContent = t().tag_activity;
+      document.getElementById('tagSleep').textContent = t().tag_before_sleep;
+      document.getElementById('evalBtn').textContent = t().evalBtn;
+      document.getElementById('timerCaption').textContent = t().timerCaption;
+      document.getElementById('timerTestBtn').textContent = t().timerSound;
+      document.getElementById('timerResetBtn').textContent = t().timerReset;
+      document.getElementById('historyTitleLabel').textContent = t().historyTitle;
+      document.getElementById('clearHistoryBtn').textContent = t().clearHistory;
+      document.getElementById('disclaimerText').textContent = t().disclaimer;
+
+      const rem = getRemainingSeconds();
+      if (timerRunning) {
+        document.getElementById('timerBtn').textContent = t().timerPause;
+      } else if (rem === 0 && alarmPlayedForCurrentRun) {
+        document.getElementById('timerBtn').textContent = t().timerDone;
+      } else if (rem > 0 && rem < 900 && targetEndTime === null) {
+        document.getElementById('timerBtn').textContent = t().timerStart;
+      } else {
+        document.getElementById('timerBtn').textContent = t().timerStart;
+      }
+
+      updateUnitUI();
+      syncZoneInputs();
+      renderHistory();
+    }
+
+    function toggleLang() {
+      lang = lang === 'ru' ? 'de' : 'ru';
+      localStorage.setItem('sk_lang', lang);
+      applyLanguageUI();
+    }
+
+    function saveTimerState() {
+      localStorage.setItem('sk_timer_state', JSON.stringify({
+        targetEndTime,
+        pausedRemainingSeconds,
+        timerRunning,
+        alarmPlayedForCurrentRun
+      }));
+    }
+
+    function restoreTimerState() {
+      try {
+        const raw = localStorage.getItem('sk_timer_state');
+        if (!raw) return;
+        const st = JSON.parse(raw);
+        if (!st) return;
+
+        pausedRemainingSeconds = typeof st.pausedRemainingSeconds === 'number' ? st.pausedRemainingSeconds : 900;
+        alarmPlayedForCurrentRun = Boolean(st.alarmPlayedForCurrentRun);
+
+        if (st.timerRunning && typeof st.targetEndTime === 'number') {
+          targetEndTime = st.targetEndTime;
+          timerRunning = true;
+          startTicker();
+        } else {
+          targetEndTime = null;
+          timerRunning = false;
+          document.getElementById('timerBtn').textContent = t().timerStart;
+        }
+      } catch (e) {}
+    }
+
+    function getRemainingSeconds() {
+      if (!timerRunning || !targetEndTime) {
+        return Math.max(0, pausedRemainingSeconds);
+      }
+      return Math.max(0, Math.ceil((targetEndTime - Date.now()) / 1000));
+    }
+
+    function tickTimer() {
+      const rem = getRemainingSeconds();
+      updateTimerDisplay(rem);
+
+      if (timerRunning && rem <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRunning = false;
+        targetEndTime = null;
+        pausedRemainingSeconds = 0;
+        document.getElementById('timerBtn').textContent = t().timerDone;
+        saveTimerState();
+
+        if (!alarmPlayedForCurrentRun) {
+          alarmPlayedForCurrentRun = true;
+          saveTimerState();
+          playAlarmSound();
+        }
+      }
+    }
+
+    function startTicker() {
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById('timerBtn').textContent = t().timerPause;
+      tickTimer();
+      timerInterval = setInterval(tickTimer, 500);
+    }
+
+    function loadZonesMmol() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('sk_zones_mmol') || 'null');
+        if (saved && typeof saved.yellow === 'number' && typeof saved.alarm === 'number') {
+          return {
+            low: typeof saved.low === 'number' ? saved.low : defaultZonesMmol.low,
+            yellow: saved.yellow,
+            alarm: saved.alarm
+          };
+        }
+      } catch (e) {}
+      return { ...defaultZonesMmol };
+    }
+
+    function formatThreshold(mmolVal) {
+      if (unit === 'mmol') {
+        return Number(mmolVal.toFixed(1));
+      }
+      return Math.round(mmolVal * MMOL_FACTOR);
+    }
+
+    function toMmol(val) {
+      return unit === 'mmol' ? val : val / MMOL_FACTOR;
+    }
+
+    function toggleZonesPanel() {
+      const panel = document.getElementById('zonesPanel');
+      const btn = document.getElementById('zonesToggleBtn');
+      panel.classList.toggle('open');
+      btn.classList.toggle('active');
+      syncZoneInputs();
+    }
+
+    function syncZoneInputs() {
+      const step = unit === 'mmol' ? '0.1' : '1';
+      const lowEl = document.getElementById('lowThresholdInput');
+      const yellowEl = document.getElementById('yellowThresholdInput');
+      const alarmEl = document.getElementById('alarmThresholdInput');
+
+      lowEl.step = step;
+      yellowEl.step = step;
+      alarmEl.step = step;
+
+      lowEl.value = formatThreshold(zonesMmol.low);
+      yellowEl.value = formatThreshold(zonesMmol.yellow);
+      alarmEl.value = formatThreshold(zonesMmol.alarm);
+
+      const uText = getUnitText();
+      document.getElementById('zonesTitleLabel').innerHTML = `${t().zonesTitle} (<span id="zonesUnitLabel">${uText}</span>)`;
+      document.getElementById('zonesSummary').textContent =
+        t().zonesSummary(formatThreshold(zonesMmol.yellow), formatThreshold(zonesMmol.alarm));
+    }
+
+    function saveZones() {
+      const lowRaw = parseFloat(document.getElementById('lowThresholdInput').value.replace(',', '.'));
+      const yellowRaw = parseFloat(document.getElementById('yellowThresholdInput').value.replace(',', '.'));
+      const alarmRaw = parseFloat(document.getElementById('alarmThresholdInput').value.replace(',', '.'));
+
+      if (isNaN(lowRaw) || isNaN(yellowRaw) || isNaN(alarmRaw) || lowRaw <= 0 || yellowRaw <= lowRaw || alarmRaw < yellowRaw) {
+        alert(t().zonesInvalid);
+        return;
+      }
+
+      zonesMmol = {
+        low: toMmol(lowRaw),
+        yellow: toMmol(yellowRaw),
+        alarm: toMmol(alarmRaw)
+      };
+
+      localStorage.setItem('sk_zones_mmol', JSON.stringify(zonesMmol));
+      syncZoneInputs();
+      document.getElementById('zonesPanel').classList.remove('open');
+      document.getElementById('zonesToggleBtn').classList.remove('active');
+    }
+
+    function unlockAudio() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playAlarmSound() {
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+
+        const totalBursts = 14;
+        for (let i = 0; i < totalBursts; i++) {
+          const startTime = audioCtx.currentTime + i * 0.24;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(i % 2 === 0 ? 1950 : 2550, startTime);
+
+          gain.gain.setValueAtTime(0.45, startTime);
+          gain.gain.setValueAtTime(0.001, startTime + 0.18);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(startTime);
+          osc.stop(startTime + 0.2);
+        }
+      } catch (e) {}
+    }
+
+    function init() {
+      applyLanguageUI();
+      restoreTimerState();
+      updateTimerDisplay(getRemainingSeconds());
+      renderHistory();
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          tickTimer();
+        }
+      });
+    }
+
+    function toggleUnit() {
+      unit = unit === 'mmol' ? 'mgdl' : 'mmol';
+      localStorage.setItem('sk_unit', unit);
+      document.getElementById('glucoseInput').value = '';
+      updateUnitUI();
+      syncZoneInputs();
+    }
+
+    function updateUnitUI() {
+      const text = getUnitText();
+      document.getElementById('unitBtn').textContent = text;
+      document.getElementById('glucoseTitleLabel').innerHTML = `${t().glucoseTitle} (<span id="unitLabel">${text}</span>)`;
+      document.getElementById('glucoseInput').placeholder = unit === 'mmol' ? '6.5' : '115';
+      document.getElementById('glucoseInput').step = unit === 'mmol' ? '0.1' : '1';
+    }
+
+    function selectTrend(btn) {
+      document.querySelectorAll('.trend-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedTrend = btn.dataset.trend;
+    }
+
+    function toggleTag(btn) {
+      const tag = btn.dataset.tag;
+      if (selectedTags.has(tag)) {
+        selectedTags.delete(tag);
+        btn.classList.remove('active');
+      } else {
+        selectedTags.add(tag);
+        btn.classList.add('active');
+      }
+    }
+
+    function evaluateStopKran() {
+      unlockAudio();
+      const rawVal = parseFloat(document.getElementById('glucoseInput').value.replace(',', '.'));
+      if (isNaN(rawVal) || rawVal <= 0) {
+        alert(t().enterGlucoseAlert);
+        return;
+      }
+
+      const mmol = toMmol(rawVal);
+      const box = document.getElementById('statusBox');
+      const titleEl = document.getElementById('statusTitle');
+      const textEl = document.getElementById('statusText');
+
+      const lowLim = zonesMmol.low;
+      const softLowLim = lowLim + 0.9;
+      const yellowLim = zonesMmol.yellow;
+      const alarmLim = zonesMmol.alarm;
+
+      const hasActiveBolus = selectedTags.has('bolus_lt_2h');
+      const hasActivity = selectedTags.has('activity');
+      const beforeSleep = selectedTags.has('before_sleep');
+
+      let title = '';
+      let text = '';
+      let color = '#00e676';
+      let checkMinutes = 30;
+
+      if (mmol < lowLim) {
+        color = '#ff2a85';
+        checkMinutes = 15;
+        title = t().resLowTitle;
+        text = t().resLowText;
+      } else if (mmol <= softLowLim && (selectedTrend === '↓' || selectedTrend === '↓↓' || selectedTrend === '↘' || hasActiveBolus || hasActivity)) {
+        color = '#ffab00';
+        checkMinutes = 15;
+        title = t().resSoftLowTitle;
+        text = t().resSoftLowText;
+      } else if (mmol >= alarmLim) {
+        color = '#ff2a85';
+        checkMinutes = 30;
+        title = t().resAlarmTitle;
+        text = hasActiveBolus ? t().resAlarmBolus : t().resAlarmNormal;
+      } else if (mmol >= yellowLim) {
+        color = '#ffab00';
+        checkMinutes = 30;
+        title = t().resYellowTitle;
+        text = (selectedTrend === '↑' || selectedTrend === '↑↑') ? t().resYellowUp : t().resYellowNormal;
+      } else if (selectedTrend === '↘') {
+        color = '#00e5ff';
+        checkMinutes = 20;
+        title = t().resDriftTitle;
+        text = (hasActiveBolus || hasActivity || beforeSleep) ? t().resDriftActive : t().resDriftNormal;
+      } else {
+        color = '#00e676';
+        checkMinutes = 60;
+        title = t().resStableTitle;
+        text = t().resStableText(formatThreshold(yellowLim), getUnitText());
+      }
+
+      box.style.borderColor = color;
+      box.classList.add('has-result');
+      titleEl.style.color = color;
+      titleEl.style.display = 'flex';
+      titleEl.textContent = title;
+      textEl.style.display = 'block';
+      textEl.textContent = text;
+
+      resetTimer(checkMinutes * 60);
+      saveHistory(rawVal, getUnitText(), selectedTrend, Array.from(selectedTags));
+    }
+
+    function saveHistory(val, u, trend, tags) {
+      const list = JSON.parse(localStorage.getItem('sk_history') || '[]');
+      const now = new Date();
+      const locale = lang === 'de' ? 'de-DE' : 'ru-RU';
+      const time = now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+      const id = Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      list.unshift({ id, val, u, trend, tags, time });
+      if (list.length > 15) list.pop();
+      localStorage.setItem('sk_history', JSON.stringify(list));
+      renderHistory();
+    }
+
+    function deleteHistoryItem(id) {
+      const list = JSON.parse(localStorage.getItem('sk_history') || '[]');
+      const updated = list.filter(item => item.id !== id);
+      localStorage.setItem('sk_history', JSON.stringify(updated));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyList');
+      const list = JSON.parse(localStorage.getItem('sk_history') || '[]');
+      if (!list.length) {
+        container.innerHTML = `<div style="color: var(--muted); font-size: 0.85rem;">${t().noHistory}</div>`;
+        return;
+      }
+      container.innerHTML = list.map((item, index) => {
+        const itemId = item.id || String(index);
+        const safeId = String(itemId).replace(/'/g, "\\'");
+        const tagText = (item.tags && item.tags.length)
+          ? item.tags.map(k => getTagLabel(k)).join(' • ')
+          : t().noTags;
+        return `
+          <div class="history-item">
+            <div class="history-main">
+              <span class="history-val">${item.val}</span>
+              <span style="color: var(--cyan); font-weight: 700; margin-left: 4px;">${item.trend}</span>
+              <div class="history-meta">${tagText}</div>
+            </div>
+            <div class="history-right">
+              <span class="history-meta">${item.time}</span>
+              <button class="delete-btn" title="${t().deleteTitle}" aria-label="${t().deleteTitle}" onclick="deleteHistoryItem('${safeId}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function clearHistory() {
+      localStorage.removeItem('sk_history');
+      renderHistory();
+    }
+
+    function resetTimer(seconds) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerRunning = false;
+      targetEndTime = null;
+      pausedRemainingSeconds = seconds;
+      alarmPlayedForCurrentRun = false;
+      document.getElementById('timerBtn').textContent = t().timerStart;
+      updateTimerDisplay(pausedRemainingSeconds);
+      saveTimerState();
+    }
+
+    function clearTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerRunning = false;
+      targetEndTime = null;
+      pausedRemainingSeconds = 0;
+      alarmPlayedForCurrentRun = false;
+      document.getElementById('timerBtn').textContent = t().timerStart;
+      updateTimerDisplay(0);
+      saveTimerState();
+    }
+
+    function toggleTimer() {
+      unlockAudio();
+      if (timerRunning) {
+        pausedRemainingSeconds = getRemainingSeconds();
+        timerRunning = false;
+        targetEndTime = null;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        document.getElementById('timerBtn').textContent = t().timerResume;
+        updateTimerDisplay(pausedRemainingSeconds);
+        saveTimerState();
+      } else {
+        const startSec = pausedRemainingSeconds > 0 ? pausedRemainingSeconds : 900;
+        targetEndTime = Date.now() + startSec * 1000;
+        timerRunning = true;
+        alarmPlayedForCurrentRun = false;
+        saveTimerState();
+        startTicker();
+      }
+    }
+
+    function updateTimerDisplay(seconds) {
+      const safeSec = Math.max(0, Math.floor(seconds));
+      const m = Math.floor(safeSec / 60).toString().padStart(2, '0');
+      const s = (safeSec % 60).toString().padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    init();
+  </script>
+</body>
+</html>
